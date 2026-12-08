@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Топ хлеб - свежая выпечка каждый день</title>
+  <style>
+    :root {
+      --brown: #38251d;
+      --brown-light: #654637;
+      --cream: #fffaf2;
+      --beige: #f2e7d8;
+      --orange: #d8894b;
+      --muted: #806f63;
+      --white: #fff;
+      --shadow: 0 12px 35px rgba(56, 37, 29, .10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: #eee8df;
+      color: var(--brown);
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.6;
+    }
+    a { color: inherit; }
+    .device-switcher {
+      position: sticky; top: 0; z-index: 20;
+      display: flex; justify-content: center; align-items: center;
+      flex-wrap: wrap; gap: 8px; padding: 10px;
+      color: white; background: rgba(56,37,29,.97);
+    }
+    .device-switcher strong { margin-right: 8px; font-size: 14px; }
+    .device-switcher input { position: absolute; opacity: 0; pointer-events: none; }
+    .device-switcher label {
+      padding: 7px 13px; border: 1px solid #947969;
+      border-radius: 30px; cursor: pointer; font-size: 13px;
+    }
+    .device-switcher label:hover { background: #654637; }
+    #view-auto:checked ~ label[for="view-auto"],
+    #view-phone:checked ~ label[for="view-phone"],
+    #view-laptop:checked ~ label[for="view-laptop"],
+    #view-pc:checked ~ label[for="view-pc"] {
+      background: var(--orange); color: var(--brown); border-color: var(--orange);
+    }
+    .site-shell {
+      container-name: site; container-type: inline-size;
+      width: min(100%, 1440px); margin: auto; background: var(--cream);
+      overflow: hidden; box-shadow: var(--shadow); transition: width .25s;
+    }
+    body:has(#view-phone:checked) .site-shell { width: min(390px, 100%); }
+    body:has(#view-laptop:checked) .site-shell { width: min(1024px, 100%); }
+    body:has(#view-pc:checked) .site-shell { width: min(1440px, 100%); }
+    body:has(#view-auto:checked) .site-shell { width: min(100%, 1440px); }
+
+    header {
+      min-height: 76px; padding: 14px clamp(18px, 4cqi, 55px);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; background: #fff; position: relative; z-index: 2;
+    }
+    .logo { font-size: 24px; font-weight: 800; white-space: nowrap; }
+    .logo span { color: var(--orange); }
+    nav { display: flex; flex-wrap: wrap; gap: 10px 25px; }
+    nav a { text-decoration: none; font-size: 14px; font-weight: 700; }
+    nav a:hover { color: var(--orange); }
+
+    .hero {
+      min-height: 430px; display: grid; grid-template-columns: 1fr;
+      align-items: center; gap: 30px; padding: 55px clamp(22px, 6cqi, 82px);
+      background: linear-gradient(110deg, #f5e8d8 0%, #f5e8d8 52%, #ead4bd 52%, #ead4bd 100%);
+    }
+    .eyebrow {
+      display: inline-block; padding: 7px 14px; border-radius: 30px;
+      background: #fff4e8; color: #a45f31; font-size: 12px;
+      font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+    }
+    h1 { margin: 18px 0; font-size: clamp(38px, 5.2cqi, 68px); line-height: 1.05; }
+    .hero p { max-width: 480px; color: var(--muted); font-size: 17px; }
+    .btn {
+      display: inline-block; margin-top: 18px; padding: 13px 23px;
+      border-radius: 30px; background: var(--orange); color: white;
+      text-decoration: none; font-weight: 700; transition: .2s;
+    }
+    .btn:hover { background: var(--brown); transform: translateY(-2px); }
+    .hero-image { width: 100%; height: 360px; object-fit: cover; border-radius: 48% 48% 18px 18px; box-shadow: 0 18px 35px #7b563633; }
+
+    main { width: min(100%, 1240px); margin: auto; padding: 0 clamp(18px, 4cqi, 45px); }
+    section { padding: 75px 0; scroll-margin-top: 85px; }
+    .section-heading { text-align: center; margin: 0 auto 35px; max-width: 650px; }
+    .section-heading small { color: #b66e3c; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; }
+    h2 { margin: 8px 0 12px; font-size: clamp(28px, 3.5cqi, 42px); line-height: 1.2; }
+    .section-heading p { color: var(--muted); margin: 0; }
+
+    .product-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 20px; }
+    .product-card {
+      background: white; border-radius: 16px; overflow: hidden;
+      box-shadow: 0 5px 20px #38251d12; transition: transform .2s;
+    }
+    .product-card:hover { transform: translateY(-6px); }
+    .product-card img { display: block; width: 100%; height: 190px; object-fit: cover; }
+    .product-info { padding: 17px; }
+    .product-info h3 { margin: 0 0 6px; font-size: 18px; }
+    .product-info p { min-height: 45px; margin: 0 0 12px; color: var(--muted); font-size: 14px; }
+    .price { color: #b66e3c; font-weight: 800; font-size: 18px; }
+
+    .about {
+      display: grid; grid-template-columns: 1fr; gap: 15px; align-items: center;
+      background: var(--beige); padding: clamp(22px, 4cqi, 48px);
+      border-radius: 22px;
+    }
+    .about img { width: 100%; height: 320px; object-fit: cover; border-radius: 16px; }
+    .about h2 { margin-top: 0; }
+    .about p { color: var(--muted); }
+    .about-list { padding: 0; list-style: none; }
+    .about-list li { margin: 10px 0; font-weight: 700; }
+    .about-list li::before { content: "✓"; color: #b66e3c; margin-right: 10px; }
+
+    .features { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+    .feature {
+      padding: 28px 22px; text-align: center; background: white;
+      border: 1px solid #f0e3d5; border-radius: 16px;
+    }
+    .feature .emoji { font-size: 35px; }
+    .feature h3 { margin: 10px 0 5px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    .special {
+      display: grid; grid-template-columns: 1fr; align-items: center;
+      gap: 35px; padding: clamp(22px, 4cqi, 45px);
+      border-radius: 22px; background: #493126; color: white;
+    }
+    .special img { width: 100%; height: 300px; object-fit: cover; border-radius: 15px; }
+    .special p { color: #e8d6c7; }
+    .special .eyebrow { background: #6c4936; color: #ffe0c4; }
+    .special .btn { background: #e3a36e; color: #38251d; }
+
+    .order-wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: 35px; align-items: start; }
+    .contact-info { padding: 28px; border-radius: 18px; background: var(--beige); }
+    .contact-info p { color: var(--muted); }
+    form {
+      padding: 30px; background: white; border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 700; font-size: 14px; }
+    input, textarea {
+      width: 100%; padding: 12px 13px; border: 1px solid #e4d8cc;
+      border-radius: 9px; font: inherit; background: #fffdf9;
+    }
+    textarea { resize: vertical; }
+    button {
+      width: 100%; padding: 14px; border: 0; border-radius: 30px;
+      background: var(--orange); color: white; font-size: 15px;
+      font-weight: 800; cursor: pointer;
+    }
+    button:hover { background: var(--brown); }
+    footer { padding: 28px 18px; text-align: center; background: #38251d; color: #f8eadd; }
+    footer p { margin: 5px 0; font-size: 13px; color: #d8c2b1; }
+
+    @container site (max-width: 800px) {
+      .product-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      .hero { min-height: 420px; }
+      
+    }
+    @container site (max-width: 560px) {
+      header { flex-direction: column; padding: 15px; }
+      nav { justify-content: center; gap: 8px 15px; }
+      nav a { font-size: 13px; }
+      .hero { grid-template-columns: 1fr; text-align: center; padding: 42px 20px; }
+      .hero p { margin-left: auto; margin-right: auto; font-size: 15px; }
+      .hero-image { height: 230px; max-width: 360px; margin: 10px auto 0; }
+      section { padding: 52px 0; }
+      .product-grid { grid-template-columns: 1fr; }
+      .product-card img { height: 220px; }
+      .product-info p { min-height: 0; }
+      .about, .special, .order-wrap { grid-template-columns: 1fr; gap: 22px; }
+      
+      .features { grid-template-columns: 1fr; }
+      form { padding: 22px; }
+    }
+    @media (max-width: 520px) {
+      .device-switcher { gap: 5px; padding: 8px 4px; }
+      .device-switcher strong { width: 100%; text-align: center; margin: 0; }
+      .device-switcher label { padding: 6px 9px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="device-switcher" role="group" aria-label="Переключение вида сайта">
+    <strong>Предпросмотр:</strong>
+    <input type="radio" name="device-view" id="view-auto" checked>
+    <label for="view-auto">Авто</label>
+    <input type="radio" name="device-view" id="view-phone">
+    <label for="view-phone">📱 Телефон</label>
+    <input type="radio" name="device-view" id="view-laptop">
+    <label for="view-laptop">💻 Ноутбук</label>
+    <input type="radio" name="device-view" id="view-pc">
+    <label for="view-pc">🖥 ПК</label>
+  </div>
+
+  <div class="site-shell">
+    <header>
+      <div class="logo">🥐 Топ <span>хлеб</span></div>
+      <nav>
+        <a href="#menu">Ассортимент</a>
+        <a href="#about">О нас</a>
+        <a href="#features">Преимущества</a>
+        <a href="#special">Акции</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+    </header>
+
+    <section class="hero" id="home">
+      <div>
+        <span class="eyebrow">Свежая выпечка каждый день</span>
+        <h1>Тёплый хлеб.<br>Доброе утро.</h1>
+        <p>Ароматные булочки, хрустящие круассаны и хлеб, который хочется разделить с близкими.</p>
+        <a class="btn" href="#menu">Смотреть меню →</a>
+      </div>
+    </section>
+
+    <main>
+      <section id="menu">
+        <div class="section-heading">
+          <small>Вкус каждый день</small>
+          <h2>Наш ассортимент</h2>
+          <p>Выбирайте любимую выпечку - всё готовим небольшими партиями.</p>
+        </div>
+        <div class="product-grid">
+          <article class="product-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQdt5A2p8LuIZx-dXqlWg2jeSlbNjpldzQXK2EHkRMDpw&s=10" alt="Круассаны">
+            <div class="product-info"><h3>Булочка с корицей</h3><p>Вкусный как в синнабоне.</p><div class="price">150 ₽</div></div>
+          </article>
+          <article class="product-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQRUHmKpj14jRlzrThasnw7is0dprBEPlHjMHeEEGQbjg&s=10" alt="Булочки с корицей">
+            <div class="product-info"><h3>Круассан</h3><p>Он вкусный честное слово.</p><div class="price">120 ₽</div></div>
+          </article>
+          <article class="product-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQexW084llYDJM7E2luFm7MpEE3pxKerWCqaNEAfkhe2Q&s=10" alt="Домашний хлеб">
+            <div class="product-info"><h3>Домашний хлеб</h3><p>Наценка за "Домашний".</p><div class="price">220 ₽</div></div>
+          </article>
+          <article class="product-card">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTxphFKhUjG_VAV0Qu-z2OxhgOYV2-jZDXL894BHheP8Q&s=10" alt="Пончик с глазурью">
+            <div class="product-info"><h3>Пончик</h3><p>То что надо для диеты.</p><div class="price">145 ₽</div></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="about">
+        <div class="about">
+          <div>
+            <span class="eyebrow">Наша история</span>
+            <h2>Печём выпечку</h2>
+            <p>«Топ хлеб» - пекарня, где любят вкусные булочки. Мы знаем, что хорошая выпечка может сделать обычный день немного приятнее.</p>
+            <ul class="about-list">
+              <li>Готовим каждый день</li>
+              <li>Следим за качеством продуктов</li>
+              <li>Рады каждому гостю</li>
+               <li>Мы ценим ваше мнение</li>
+              <li>Кто будет недоволен того больше не найдут</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="features">
+        <div class="section-heading">
+          <small>Почему выбирают нас</small>
+          <h2>Маленькие детали - большой вкус</h2>
+          <p>Заботимся о качестве и атмосфере, чтобы вам хотелось возвращаться.</p>
+        </div>
+        <div class="features">
+          <article class="feature"><div class="emoji">🥖</div><h3>Всегда свежее</h3><p>Выпекаем небольшими партиями в течение дня.</p></article>
+          <article class="feature"><div class="emoji">🌾</div><h3>Понятный состав</h3><p>Используем привычные ингредиенты и проверенные рецепты.</p></article>
+          <article class="feature"><div class="emoji">☕</div><h3>Уютная атмосфера</h3><p>Загляните за любимой выпечкой и чашкой кофе.</p></article>
+        </div>
+      </section>
+
+      <section id="special">
+        <div class="special">
+          <div>
+            <span class="eyebrow">Предложение недели</span>
+            <h2>Набор к вечеру</h2>
+            <p>Круассаны, сладкие булочки и маленький десерт - отличный вариант, чтобы порадовать себя.</p>
+            <a class="btn" href="#contacts">Узнать подробнее</a>
+          </div>
+        </div>
+      </section>
+
+      <section id="contacts">
+        <div class="section-heading">
+          <small>Будем рады вас видеть</small>
+          <h2>Закажите любимую выпечку</h2>
+          <p>Оставьте заявку - и мы свяжемся с вами для уточнения заказа.</p>
+        </div>
+        <div class="order-wrap">
+          <div class="contact-info">
+            <h3>📍 Где нас найти</h3>
+            <p>г. Петропавловск-Камчатский, ул. Крутая, д. 67</p>
+            <h3>🕒 Время работы</h3>
+            <p>Ежедневно: 08:00–20:00</p>
+            <h3>☎ Контакты</h3>
+            <p>+7 (999) 123-45-67<br>hello@tophleb.ru</p>
+          </div>
+          <form action="#" method="get">
+            <div class="form-group"><label for="name">Ваше имя</label><input id="name" name="name" type="text" placeholder="Роберто" required></div>
+            <div class="form-group"><label for="phone">Телефон</label><input id="phone" name="phone" type="tel" placeholder="+7 (999) 000-00-00" required></div>
+            <div class="form-group"><label for="comment">Что хотите заказать?</label><textarea id="comment" name="comment" rows="4" placeholder="Например: 2 круассана и хлеб"></textarea></div>
+            <button type="submit">Отправить заявку</button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="logo">🥐 Топ <span>хлеб</span></div>
+      <p>Свежая выпечка каждый день</p>
+      <p>© 2026 «Топ хлеб». Все права защищены.</p>
+    </footer>
+  </div>
+</body>
+</html>
+//Спасибо gpt за то что перенёс дизайн с фигмы сюда
